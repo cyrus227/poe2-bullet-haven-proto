@@ -21,6 +21,7 @@
   - `src/audio/`: Dual-mode `AudioEngine` — procedural Web Audio SFX synth with concurrent voice throttling/pitch jitter, plus `MusicPlayer` supporting both multi-channel Web Audio Chiptune Tracker patterns and external `.opus`/`.ogg` streaming.
   - `src/ui/`: Event-driven vanilla DOM HUD, PoE 2 Skills Panel (with live `Base -> Final` stat & tag state surfacing), Level-Up Gem Cutting modal, and toggleable `PROTOTYPE SANDBOX` drawer.
 - **Theme-Agnostic Prototype**: Do not invent lore, story, or stylized fantasy/sci-fi theme copy. Use clear functional skill/gem names and utilitarian prototype tokens from `design-system/MASTER.md`.
+- **Split Open-Source Licensing**: Source code is licensed under `Apache-2.0` (`LICENSE`); visual/audio/third-party IP assets are excluded under `LICENSE-ASSETS.md`. Never commit unlicensed third-party assets or alter license files without explicit authorization.
 - **Explicitly Pending (Out of Prototype Scope)**:
   1. Conditional Trigger / Meta-Gems (e.g., Cast on Crit) and Spirit reservation system.
   2. Meta-Progression system (cross-run currency, persistent skill trees, permanent unlocks, or `localStorage`/DB saves — state lives strictly in memory).
