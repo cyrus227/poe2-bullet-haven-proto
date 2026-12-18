@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+*.log
+
+# Muse x Antigravity collab & local secrets
+.collab/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
