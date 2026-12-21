@@ -157,6 +157,10 @@ function start(canvas: HTMLCanvasElement): void {
   let levelUpChoices: LevelUpChoice[] | null = null;
   let fps = 60;
   const aimWorld = { x: 0, y: -200 };
+  // Latest pointer position in backing-canvas coords; aimWorld is
+  // recomputed from it against the live camera before each sim step, so
+  // cursor aim tracks a stationary mouse while the player moves.
+  const pointerBacking = { x: 0, y: 0, has: false };
   const keysDown = new Set<string>();
 
   let hud: Hud;
@@ -426,9 +430,17 @@ function start(canvas: HTMLCanvasElement): void {
   window.addEventListener('pointermove', (event) => {
     const rect = canvas.getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) return;
-    const backingX = ((event.clientX - rect.left) / rect.width) * canvas.width;
-    const backingY = ((event.clientY - rect.top) / rect.height) * canvas.height;
-    screenToWorld(renderer.camera, backingX, backingY, canvas.width, canvas.height, aimWorld);
+    pointerBacking.x = ((event.clientX - rect.left) / rect.width) * canvas.width;
+    pointerBacking.y = ((event.clientY - rect.top) / rect.height) * canvas.height;
+    pointerBacking.has = true;
+    screenToWorld(
+      renderer.camera,
+      pointerBacking.x,
+      pointerBacking.y,
+      canvas.width,
+      canvas.height,
+      aimWorld,
+    );
   });
 
   window.addEventListener('keydown', (event) => {
@@ -525,6 +537,18 @@ function start(canvas: HTMLCanvasElement): void {
       let stepped = false;
       while (accumulator >= FIXED_DT) {
         accumulator -= FIXED_DT;
+        renderer.camera.x = world.player.x;
+        renderer.camera.y = world.player.y;
+        if (pointerBacking.has) {
+          screenToWorld(
+            renderer.camera,
+            pointerBacking.x,
+            pointerBacking.y,
+            canvas.width,
+            canvas.height,
+            aimWorld,
+          );
+        }
         stepWorld(
           world,
           {

@@ -245,11 +245,37 @@ export function createGemPanel(root: HTMLElement, callbacks: GemPanelCallbacks):
             );
             return;
           }
+          const parts = [
+            `Damage ${fmt(preview.current.damage)} -> ${fmt(preview.preview.damage)} (${signedPct(preview.damageDeltaPct)})`,
+            `Casts/s ${fmt(preview.current.castsPerSec, 2)} -> ${fmt(preview.preview.castsPerSec, 2)} (${signedPct(preview.castsDeltaPct)})`,
+            `Projectiles ${preview.current.projectileCount} -> ${preview.preview.projectileCount}`,
+          ];
+          const cur = preview.current;
+          const next = preview.preview;
+          if (next.aoeRadius !== cur.aoeRadius) {
+            parts.push(
+              `AoE Radius ${fmt(cur.aoeRadius, 0)} -> ${fmt(next.aoeRadius, 0)} (${signedPct(preview.aoeDeltaPct)})`,
+            );
+          }
+          if (next.durationSec !== cur.durationSec) {
+            parts.push(
+              `Duration ${fmt(cur.durationSec, 2)} -> ${fmt(next.durationSec, 2)} (${signedPct(preview.durationDeltaPct)})`,
+            );
+          }
+          if (next.pierceCount !== cur.pierceCount) {
+            parts.push(`Pierce ${cur.pierceCount} -> ${next.pierceCount}`);
+          }
+          if (next.chainCount !== cur.chainCount) {
+            parts.push(`Chain ${cur.chainCount} -> ${next.chainCount}`);
+          }
+          if (next.forkOnHit !== cur.forkOnHit) {
+            parts.push(`Fork ${cur.forkOnHit ? 'ON' : 'OFF'} -> ${next.forkOnHit ? 'ON' : 'OFF'}`);
+          }
+          if (next.fireInNova !== cur.fireInNova) {
+            parts.push(`Nova ${cur.fireInNova ? 'ON' : 'OFF'} -> ${next.fireInNova ? 'ON' : 'OFF'}`);
+          }
           setPreview(
-            `Preview Slot ${selected + 1} + ${def?.name ?? gem.defId}: ` +
-              `Damage ${fmt(preview.current.damage)} -> ${fmt(preview.preview.damage)} (${signedPct(preview.damageDeltaPct)}) · ` +
-              `Casts/s ${fmt(preview.current.castsPerSec, 2)} -> ${fmt(preview.preview.castsPerSec, 2)} (${signedPct(preview.castsDeltaPct)}) · ` +
-              `Projectiles ${preview.current.projectileCount} -> ${preview.preview.projectileCount}`,
+            `Preview Slot ${selected + 1} + ${def?.name ?? gem.defId}: ${parts.join(' · ')}`,
           );
         };
         button.addEventListener('mouseenter', showPreview);

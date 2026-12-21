@@ -99,8 +99,12 @@ function modifierLines(defId: string): ChoiceLine[] {
   const lines: ChoiceLine[] = [];
   const pct = (value: number | undefined, label: string): void => {
     if (value === undefined || value === 0) return;
+    // "20% less Damage", not "-20% less Damage": the label carries the sign.
+    const shown = label.startsWith('less')
+      ? `${Math.abs(value)}`
+      : `${value > 0 ? '+' : ''}${value}`;
     lines.push({
-      text: `${value > 0 ? '+' : ''}${value}% ${label}`,
+      text: `${shown}% ${label}`,
       className: value > 0 ? 'buff' : 'curse',
     });
   };
