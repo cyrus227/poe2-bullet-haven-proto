@@ -4,9 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>PROTOTYPE — PoE 2 Gem System × Bullet Haven</title>
+    <link rel="stylesheet" href="./src/style.css" />
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <canvas id="game-canvas" aria-label="Bullet Haven arena"></canvas>
+      <div id="hud-root"></div>
+      <div id="gem-panel-root"></div>
+      <div id="levelup-root"></div>
+      <div id="sandbox-root"></div>
+      <div id="run-end-root"></div>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
