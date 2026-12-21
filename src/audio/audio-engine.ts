@@ -326,15 +326,23 @@ export function createAudioEngine(): AudioEngine {
   ): void {
     const param = gain.gain;
     const sustainLevel = peak * adsr.sustain;
-    const releaseStart = Math.max(startSec, startSec + durationSec - adsr.release);
-    param.setValueAtTime(0, startSec);
-    param.linearRampToValueAtTime(peak, startSec + adsr.attack);
-    param.linearRampToValueAtTime(
-      sustainLevel,
-      startSec + adsr.attack + adsr.decay,
+    const endSec = startSec + durationSec;
+    // Clamp segment boundaries monotonically inside [startSec, endSec] so
+    // short notes never schedule release before attack+decay completes.
+    const attackEnd = Math.min(endSec, Math.max(startSec, startSec + adsr.attack));
+    const decayEnd = Math.min(
+      endSec,
+      Math.max(attackEnd, startSec + adsr.attack + adsr.decay),
     );
+    const releaseStart = Math.min(
+      endSec,
+      Math.max(decayEnd, endSec - adsr.release),
+    );
+    param.setValueAtTime(0, startSec);
+    param.linearRampToValueAtTime(peak, attackEnd);
+    param.linearRampToValueAtTime(sustainLevel, decayEnd);
     param.setValueAtTime(sustainLevel, releaseStart);
-    param.linearRampToValueAtTime(0, startSec + durationSec);
+    param.linearRampToValueAtTime(0, endSec);
   }
 
   function scheduleTrackerNote(

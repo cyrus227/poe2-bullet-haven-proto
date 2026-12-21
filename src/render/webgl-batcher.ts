@@ -631,6 +631,9 @@ export function createWorldRenderer(
       const v0 = vertices[base + 3] ?? 0;
       const u1 = vertices[base + FLOATS_PER_VERTEX + 2] ?? 0;
       const v1 = vertices[base + FLOATS_PER_VERTEX * 2 + 3] ?? 0;
+      const tintR = vertices[base + 4] ?? 1;
+      const tintG = vertices[base + 5] ?? 1;
+      const tintB = vertices[base + 6] ?? 1;
       const alpha = vertices[base + 7] ?? 1;
       const flash = vertices[base + 8] ?? 0;
       worldToScreen(camera, centerX, centerY, width, height, screenPoint);
@@ -638,6 +641,30 @@ export function createWorldRenderer(
       ctx2d.translate(screenPoint.x, screenPoint.y);
       ctx2d.rotate(rotation);
       ctx2d.globalAlpha = alpha;
+      const whiteRegion = currentAtlas.regions['white_pixel'];
+      const isWhitePixel =
+        whiteRegion !== undefined &&
+        Math.abs(u0 - whiteRegion.u0) < 1e-6 &&
+        Math.abs(v0 - whiteRegion.v0) < 1e-6 &&
+        Math.abs(u1 - whiteRegion.u1) < 1e-6 &&
+        Math.abs(v1 - whiteRegion.v1) < 1e-6;
+      if (isWhitePixel) {
+        // Solid-color quad (floor/grid/border/beams/bars): fill with the
+        // vertex tint, flashed toward white, instead of sampling the atlas.
+        const cr = Math.round((tintR + (1 - tintR) * flash) * 255);
+        const cg = Math.round((tintG + (1 - tintG) * flash) * 255);
+        const cb = Math.round((tintB + (1 - tintB) * flash) * 255);
+        ctx2d.fillStyle = `rgba(${cr}, ${cg}, ${cb}, ${alpha})`;
+        ctx2d.globalAlpha = 1;
+        ctx2d.fillRect(
+          (-quadW * scale) / 2,
+          (-quadH * scale) / 2,
+          quadW * scale,
+          quadH * scale,
+        );
+        ctx2d.restore();
+        continue;
+      }
       if (atlasCanvas) {
         ctx2d.drawImage(
           atlasCanvas,

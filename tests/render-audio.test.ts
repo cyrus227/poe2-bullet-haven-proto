@@ -13,9 +13,11 @@ import {
   buildProceduralAtlas,
   parseAsepriteJson,
 } from '../src/render/sprite-atlas';
+import { createWorld } from '../src/sim/world';
 import {
   MAX_QUADS,
   QuadBatchBuffer,
+  createWorldRenderer,
   screenToWorld,
   worldToScreen,
   type Camera2D,
@@ -280,5 +282,49 @@ describe('SFX throttle & tracker scheduling', () => {
       engine.setSfxVolume(2);
       engine.dispose();
     }).not.toThrow();
+  });
+});
+
+describe('Canvas2D fallback tinted white_pixel rendering', () => {
+  it('renders floor/grid/border quads with vertex RGB tint, not solid white', () => {
+    const fills: { style: string; w: number; h: number }[] = [];
+    const ctx2d = {
+      fillStyle: '',
+      globalAlpha: 1,
+      imageSmoothingEnabled: true,
+      fillRect(_x: number, _y: number, w: number, h: number): void {
+        fills.push({ style: String(this.fillStyle), w, h });
+      },
+      save(): void {},
+      restore(): void {},
+      translate(): void {},
+      rotate(): void {},
+      drawImage(): void {},
+    };
+    const canvas = {
+      width: 960,
+      height: 540,
+      getContext(kind: string): unknown {
+        return kind === '2d' ? ctx2d : null;
+      },
+    };
+    const renderer = createWorldRenderer(canvas as unknown as HTMLCanvasElement);
+    expect(renderer.backend).toBe('canvas2d');
+    const world = createWorld({ seed: 3, waveDirectorEnabled: false });
+    renderer.renderWorld(world);
+
+    // Floor tint is (0.07, 0.08, 0.11); grid (0.14, 0.16, 0.20);
+    // border (0.9, 0.3, 0.3). None may render as opaque white.
+    const styles = fills.map((fill) => fill.style);
+    expect(styles).toContain('rgba(18, 20, 28, 1)');
+    expect(styles).toContain('rgba(36, 41, 51, 1)');
+    expect(styles).toContain('rgba(229, 77, 77, 1)');
+    const largeFills = fills.filter((fill) => fill.w > 500 && fill.h > 500);
+    expect(largeFills.length).toBeGreaterThan(0);
+    for (const fill of largeFills) {
+      expect(fill.style).not.toBe('rgba(255, 255, 255, 1)');
+      expect(fill.style).not.toBe('#ffffff');
+    }
+    renderer.dispose();
   });
 });
